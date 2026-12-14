@@ -1,0 +1,24 @@
+---
+// Shows a vertical (9:16) video from a YouTube Shorts/YouTube link or an Instagram Reel link.
+interface Props { url: string; title: string }
+const { url, title } = Astro.props;
+
+function embedUrl(link: string): string | null {
+  const yt = link.match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0`;
+  const ig = link.match(/instagram\.com\/(?:reel|reels|p)\/([\w-]+)/);
+  if (ig) return `https://www.instagram.com/reel/${ig[1]}/embed`;
+  return null;
+}
+const src = embedUrl(url);
+---
+{src && (
+  <div class="mx-auto w-full max-w-[300px]">
+    <div class="relative w-full overflow-hidden rounded-[2rem] border-8 border-ink bg-ink shadow-xl" style="aspect-ratio: 9 / 16;">
+      <iframe src={src} title={`Video: ${title}`} loading="lazy" class="absolute inset-0 w-full h-full"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen></iframe>
+    </div>
+    <p class="mt-3 text-center text-sm text-muted">Watch the 60-second version</p>
+  </div>
+)}

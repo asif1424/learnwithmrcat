@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Icon from "../../../components/Icon.astro";
+import { courses } from "../../../data/courses.js";
+import { getSubject } from "../../../data/subjects.js";
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { course: course.slug }, props: { course } }));
+}
+const { course } = Astro.props;
+const subject = getSubject(course.subject);
+const first = course.lessons.find((l) => l.ready);
+---
+<BaseLayout title={course.title} description={course.description}>
+  <section class="bg-ink text-cream">
+    <div class="mx-auto max-w-6xl px-5 py-16 grid md:grid-cols-[1.4fr_1fr] gap-10 items-center">
+      <div>
+        <a href={`/subjects/${subject?.slug}`} class="text-sm font-semibold text-amber">← {subject?.name}</a>
+        <h1 class="mt-4 text-4xl md:text-5xl font-extrabold leading-tight">{course.title}</h1>
+        <p class="mt-4 text-xl text-cream/75">{course.subtitle}</p>
+        <div class="mt-6 flex flex-wrap gap-3 text-sm">
+          <span class="bg-cream/10 rounded-full px-4 py-1.5">{course.level}</span>
+          <span class="bg-cream/10 rounded-full px-4 py-1.5">{course.modules.length} modules</span>
+          <span class="bg-cream/10 rounded-full px-4 py-1.5">{course.lessons.length} lessons</span>
+          {course.minutes > 0 && <span class="bg-cream/10 rounded-full px-4 py-1.5">~{Math.round(course.minutes / 60 * 10) / 10} hours</span>}
+        </div>
+        {first && (
+          <a href={`/courses/${course.slug}/${first.slug}`} id="start-btn" data-course={course.slug} class="inline-flex items-center gap-2 mt-8 bg-amber text-ink font-semibold px-7 py-3.5 rounded-full hover:bg-cream transition">
+            <span id="start-label">Start course</span> <Icon name="arrow" class="w-4 h-4" />
+          </a>
+        )}
+      </div>
+      <div class="bg-cream/5 border border-cream/10 rounded-3xl p-7">
+        <h2 class="font-bold text-lg">What you'll learn</h2>
+        <ul class="mt-4 space-y-3">
+          {course.outcomes.map((o) => (
+            <li class="flex gap-3 text-cream/80 leading-7"><span class="text-amber mt-1"><Icon name="check" class="w-5 h-5" /></span>{o}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-5 mt-14">
+    <p class="text-lg text-muted leading-8">{course.description}</p>
+    <h2 class="mt-12 text-2xl font-extrabold">Course content</h2>
+    <div class="mt-6 space-y-5">
+      {course.modules.map((m) => (
+        <div class="bg-white rounded-3xl border border-ink/5 overflow-hidden">
+          <div class="px-6 py-4 border-b border-ink/5 flex items-center justify-between">
+            <h3 class="font-bold">Module {m.number}: {m.title}</h3>
+            <span class="text-sm text-muted">{m.lessons.length} lessons</span>
+          </div>
+          <ul>
+            {m.lessons.map((l) => (
+              <li class="border-b border-ink/5 last:border-0">
+                <a href={l.ready ? `/courses/${course.slug}/${l.slug}` : undefined} class:list={["flex items-center gap-4 px-6 py-4", l.ready ? "hover:bg-sand/60 transition" : "opacity-60"]}>
+                  <span class="lesson-check w-7 h-7 shrink-0 rounded-full border border-ink/15 grid place-items-center text-xs font-semibold text-muted" data-lesson={l.slug}>{l.code}</span>
+                  <span class="flex-1">
+                    <span class="font-semibold">{l.title}</span>
+                    {l.summary && <span class="block text-sm text-muted">{l.summary}</span>}
+                  </span>
+                  {l.minutes && <span class="text-sm text-muted whitespace-nowrap">{l.minutes} min</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    // Show completed lessons and "Continue" using progress saved in this browser.
+    const btn = document.getElementById("start-btn");
+    const slug = btn?.dataset.course;
+    if (slug) {
+      let done: string[] = [];
+      try { done = JSON.parse(localStorage.getItem(`progress:${slug}`) ?? "[]"); } catch {}
+      document.querySelectorAll<HTMLElement>(".lesson-check").forEach((el) => {
+        if (done.includes(el.dataset.lesson!)) {
+          el.textContent = "✓";
+          el.classList.add("bg-emerald-500", "border-emerald-500", "text-white");
+        }
+      });
+      if (done.length) document.getElementById("start-label")!.textContent = "Continue course";
+    }
+  </script>
+</BaseLayout>

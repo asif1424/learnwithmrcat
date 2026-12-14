@@ -19,7 +19,12 @@ Mascot: a black cat ("Mr Cat"). Subjects: Mathematics, GRE, Statistics, AI, Phys
 - `src/data/quizzes.js` — practice questions per subject (`answer` is a 0-based index)
 - `src/data/lessons.js` — loads every Markdown file in `src/lessons/`
 - `src/lessons/*.md` — lessons; frontmatter: `title`, `subject` (a subject slug), `summary`, `minutes`, `order`, optional `reel` (Instagram URL)
-- `src/components/` — Header, Footer, Logo, Icon, cards, CTA, PageHeader
+- `src/courses/<course-slug>/course.json` — a course: title, subtitle, subject (subject slug), level, order, status ("Available"/"Coming soon"), description, outcomes, modules (each lists lesson slugs in order)
+- `src/courses/<course-slug>/lessons/<lesson-slug>.md` — course lessons; frontmatter: `title`, `summary`, `minutes`, optional `video` (YouTube Shorts or Instagram Reel link, shown beside the lesson)
+- `src/data/courses.js` — loads all courses; pages live in `src/pages/courses/`
+- `src/plugins/lesson-boxes.mjs` — lesson boxes. In lessons use `:::definition[Label]`, `:::example[Label]`, `:::tip`, `:::mistake`, `:::try`, `:::takeaways`, `:::formula`, each closed with `:::`. Answers go in `<details><summary>Show answers</summary> … </details>` with blank lines inside.
+- Maths: `$x^2$` inline and `$$ … $$` for display (KaTeX)
+- `src/components/` — Header, Footer, Logo, Icon, cards, CTA, PageHeader, CourseCard, VideoEmbed
 - `src/layouts/BaseLayout.astro` — SEO meta, Open Graph, header/footer
 - `src/styles/global.css` — Tailwind theme (brand colours) and `.lesson` typography
 

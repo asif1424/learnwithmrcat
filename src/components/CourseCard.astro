@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+const { course } = Astro.props;
+const available = course.status === "Available";
+---
+<a href={`/courses/${course.slug}`} class="group flex flex-col bg-white rounded-3xl border border-ink/5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition overflow-hidden">
+  <div class="bg-ink text-cream px-6 py-5">
+    <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-widest">
+      <span class="text-amber">{course.level}</span>
+      <span class={available ? "text-emerald-300" : "text-cream/60"}>{available ? "Available" : "Coming soon"}</span>
+    </div>
+    <h3 class="mt-3 text-xl font-bold leading-snug">{course.title}</h3>
+  </div>
+  <div class="p-6 flex flex-col flex-1">
+    <p class="text-muted leading-7 flex-1">{course.subtitle}</p>
+    <div class="mt-5 flex items-center gap-4 text-sm text-muted">
+      <span class="inline-flex items-center gap-1.5"><Icon name="layers" class="w-4 h-4" />{course.modules.length} modules</span>
+      <span class="inline-flex items-center gap-1.5"><Icon name="book" class="w-4 h-4" />{course.lessons.length} lessons</span>
+      {course.minutes > 0 && <span class="inline-flex items-center gap-1.5"><Icon name="clock" class="w-4 h-4" />~{Math.round(course.minutes / 60 * 10) / 10} h</span>}
+    </div>
+  </div>
+</a>

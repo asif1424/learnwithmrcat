@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import CourseCard from "../../components/CourseCard.astro";
+import { courses } from "../../data/courses.js";
+import { subjects } from "../../data/subjects.js";
+
+const groups = subjects
+  .map((s) => ({ subject: s, list: courses.filter((c) => c.subject === s.slug) }))
+  .filter((g) => g.list.length > 0);
+---
+<BaseLayout title="Courses" description="Structured LearnWithMrCat courses with short videos, clear lessons and practice.">
+  <PageHeader eyebrow="Courses" title="Structured courses, one clear step at a time." intro="Each course is organised into modules and short lessons, with worked examples, tips and practice built in." />
+  {groups.map((g) => (
+    <section class="mx-auto max-w-6xl px-5 mt-10">
+      <h2 class="text-2xl font-extrabold">{g.subject.name}</h2>
+      <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {g.list.map((c) => <CourseCard course={c} />)}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

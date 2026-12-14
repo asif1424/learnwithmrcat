@@ -1,0 +1,138 @@
+---
+import "katex/dist/katex.min.css";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Icon from "../../../components/Icon.astro";
+import VideoEmbed from "../../../components/VideoEmbed.astro";
+import { courses } from "../../../data/courses.js";
+
+export function getStaticPaths() {
+  return courses.flatMap((course) =>
+    course.lessons
+      .filter((lesson) => lesson.ready)
+      .map((lesson) => ({ params: { course: course.slug, lesson: lesson.slug }, props: { course, lesson } })),
+  );
+}
+
+const { course, lesson } = Astro.props;
+const { Content } = lesson;
+const ready = course.lessons.filter((l) => l.ready);
+const pos = ready.findIndex((l) => l.slug === lesson.slug);
+const prev = ready[pos - 1];
+const next = ready[pos + 1];
+const total = course.lessons.length;
+---
+<BaseLayout title={`${lesson.title} – ${course.title}`} description={lesson.summary}>
+  <div class="mx-auto max-w-7xl px-5 pt-6 pb-10 lg:grid lg:grid-cols-[280px_1fr] lg:gap-10" data-course={course.slug} data-lesson={lesson.slug} id="study">
+    <!-- Sidebar -->
+    <aside id="course-sidebar" class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+      <div class="hidden lg:block">
+        <a href={`/courses/${course.slug}`} class="text-sm font-semibold text-amber-deep">← Course overview</a>
+        <p class="mt-3 font-display font-bold text-lg leading-snug">{course.title}</p>
+        <div class="mt-4">
+          <div class="flex justify-between text-xs text-muted"><span>Your progress</span><span id="progress-text">0 / {total}</span></div>
+          <div class="mt-1.5 h-2 rounded-full bg-sand overflow-hidden"><div id="progress-bar" class="h-full bg-amber transition-all" style="width:0%"></div></div>
+        </div>
+      </div>
+      <details id="nav-details" class="bg-white lg:bg-transparent rounded-2xl border border-ink/5 lg:border-0 mb-6 lg:mb-0">
+        <summary class="list-none cursor-pointer px-5 py-3 font-semibold flex justify-between lg:hidden">
+          <span>Course contents ▾</span><span class="text-muted text-sm font-normal">Lesson {lesson.index} of {total}</span>
+        </summary>
+      <nav class="px-2 pb-3 lg:px-0 lg:pb-0 lg:mt-6 space-y-5 text-sm" aria-label="Course lessons" id="lesson-nav">
+        {course.modules.map((m) => (
+          <div>
+            <p class="px-3 text-xs font-bold uppercase tracking-widest text-muted">Module {m.number} · {m.title}</p>
+            <ul class="mt-2 space-y-0.5">
+              {m.lessons.map((l) => (
+                <li>
+                  <a href={l.ready ? `/courses/${course.slug}/${l.slug}` : undefined}
+                     class:list={["flex items-center gap-2.5 px-3 py-2 rounded-xl", l.slug === lesson.slug ? "bg-ink text-cream" : l.ready ? "hover:bg-sand" : "opacity-50"]}>
+                    <span class="nav-check w-5 h-5 shrink-0 rounded-full border border-ink/20 grid place-items-center text-[10px]" data-lesson={l.slug}></span>
+                    <span class="flex-1">{l.code} {l.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      </details>
+    </aside>
+
+    <!-- Main -->
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+        <span>Module {lesson.module.number} · Lesson {lesson.index} of {total}</span>
+        <button type="button" id="focus-btn" class="inline-flex items-center gap-1.5 border border-ink/10 bg-white rounded-full px-3.5 py-1.5 hover:border-ink/40 transition">
+          <Icon name="target" class="w-4 h-4" /><span id="focus-label">Focus mode</span>
+        </button>
+      </div>
+      <h1 class="mt-3 text-3xl md:text-4xl font-extrabold leading-tight">{lesson.title}</h1>
+      <p class="mt-3 text-lg text-muted leading-8">{lesson.summary}</p>
+      {lesson.minutes && <p class="mt-2 text-sm text-muted inline-flex items-center gap-1.5"><Icon name="clock" class="w-4 h-4" /> {lesson.minutes} min</p>}
+
+      <div class:list={["mt-8", lesson.video && "xl:grid xl:grid-cols-[1fr_300px] xl:gap-8 xl:items-start"]}>
+        {lesson.video && (
+          <div class="mb-8 xl:mb-0 xl:order-2 xl:sticky xl:top-20">
+            <VideoEmbed url={lesson.video} title={lesson.title} />
+          </div>
+        )}
+        <article class="lesson bg-white rounded-3xl border border-ink/5 p-6 md:p-10 min-w-0">
+          <Content />
+        </article>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <button type="button" id="complete-btn" class="inline-flex items-center gap-2 bg-ink text-cream font-semibold px-6 py-3 rounded-full hover:bg-ink-soft transition">
+          <Icon name="check" class="w-5 h-5" /><span id="complete-label">Mark as complete</span>
+        </button>
+        <div class="flex gap-3">
+          {prev && <a href={`/courses/${course.slug}/${prev.slug}`} class="bg-white border border-ink/10 font-semibold px-5 py-3 rounded-full hover:border-ink/40 transition">← Previous</a>}
+          {next
+            ? <a href={`/courses/${course.slug}/${next.slug}`} class="bg-amber text-ink font-semibold px-5 py-3 rounded-full hover:bg-amber-deep hover:text-cream transition">Next: {next.title} →</a>
+            : <a href={`/courses/${course.slug}`} class="bg-amber text-ink font-semibold px-5 py-3 rounded-full hover:bg-amber-deep hover:text-cream transition">Finish course 🎉</a>}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Progress is saved in this browser for now (moves to student accounts later).
+    const root = document.getElementById("study")!;
+    const course = root.dataset.course!;
+    const lesson = root.dataset.lesson!;
+    const key = `progress:${course}`;
+
+    const load = (): string[] => { try { return JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { return []; } };
+    const save = (list: string[]) => { try { localStorage.setItem(key, JSON.stringify(list)); } catch {} };
+
+    function render() {
+      const done = load();
+      document.querySelectorAll<HTMLElement>(".nav-check").forEach((el) => {
+        el.textContent = done.includes(el.dataset.lesson!) ? "✓" : "";
+      });
+      const uniqueLessons = new Set([...document.querySelectorAll<HTMLElement>(".nav-check")].map((e) => e.dataset.lesson)).size;
+      const pct = Math.round((done.length / uniqueLessons) * 100);
+      const bar = document.getElementById("progress-bar");
+      if (bar) bar.style.width = `${pct}%`;
+      const text = document.getElementById("progress-text");
+      if (text) text.textContent = `${done.length} / ${uniqueLessons}`;
+      document.getElementById("complete-label")!.textContent = done.includes(lesson) ? "Completed ✓" : "Mark as complete";
+    }
+
+    document.getElementById("complete-btn")!.addEventListener("click", () => {
+      const done = load();
+      save(done.includes(lesson) ? done.filter((l) => l !== lesson) : [...done, lesson]);
+      render();
+    });
+
+    document.getElementById("focus-btn")!.addEventListener("click", () => {
+      const on = document.body.classList.toggle("focus");
+      document.getElementById("focus-label")!.textContent = on ? "Exit focus" : "Focus mode";
+    });
+
+    // Sidebar is always open on large screens, collapsible on phones.
+    const details = document.getElementById("nav-details") as HTMLDetailsElement;
+    if (matchMedia("(min-width: 1024px)").matches) details.open = true;
+    render();
+  </script>
+</BaseLayout>

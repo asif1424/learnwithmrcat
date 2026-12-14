@@ -1,0 +1,30 @@
+{
+  "title": "Number Systems & Arithmetic",
+  "subtitle": "Master the building blocks of all mathematics",
+  "subject": "mathematics",
+  "level": "Beginner",
+  "order": 1,
+  "status": "Available",
+  "description": "Start your maths journey at the foundation. Learn how every kind of number fits together, how primes build all whole numbers, and how to work confidently with HCF, LCM, fractions and percentages.",
+  "outcomes": [
+    "Classify any number as natural, whole, integer, rational, irrational or real",
+    "Use the number line to compare, order and add numbers",
+    "Identify primes and apply divisibility rules in seconds",
+    "Break any number into prime factors and find HCF and LCM",
+    "Calculate confidently with fractions and percentages"
+  ],
+  "modules": [
+    {
+      "title": "The World of Numbers",
+      "lessons": ["types-of-numbers", "the-number-line", "rational-vs-irrational"]
+    },
+    {
+      "title": "Primes and Divisibility",
+      "lessons": ["prime-numbers", "divisibility-rules", "prime-factorisation"]
+    },
+    {
+      "title": "HCF, LCM and Fractions",
+      "lessons": ["hcf-and-lcm", "working-with-fractions", "percentages-made-easy"]
+    }
+  ]
+}

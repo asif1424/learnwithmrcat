@@ -6,6 +6,8 @@ import Icon from "../../components/Icon.astro";
 import CallToAction from "../../components/CallToAction.astro";
 import { subjects } from "../../data/subjects.js";
 import { lessonsFor } from "../../data/lessons.js";
+import { coursesFor } from "../../data/courses.js";
+import CourseCard from "../../components/CourseCard.astro";
 import { quizzes } from "../../data/quizzes.js";
 
 export function getStaticPaths() {
@@ -13,6 +15,7 @@ export function getStaticPaths() {
 }
 const { subject } = Astro.props;
 const list = lessonsFor(subject.slug);
+const courseList = coursesFor(subject.slug);
 const hasQuiz = (quizzes[subject.slug] ?? []).length > 0;
 ---
 <BaseLayout title={subject.name} description={`${subject.name} lessons from LearnWithMrCat. ${subject.summary}`}>
@@ -27,7 +30,17 @@ const hasQuiz = (quizzes[subject.slug] ?? []).length > 0;
     </div>
   </PageHeader>
 
-  <section class="mx-auto max-w-6xl px-5 mt-8">
+  {courseList.length > 0 && (
+    <section class="mx-auto max-w-6xl px-5 mt-8">
+      <h2 class="text-2xl font-extrabold">Courses</h2>
+      <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {courseList.map((c) => <CourseCard course={c} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-6xl px-5 mt-12">
+    {courseList.length > 0 && <h2 class="text-2xl font-extrabold mb-6">Short lessons</h2>}
     {list.length > 0 ? (
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {list.map((l) => <LessonCard lesson={l} />)}
