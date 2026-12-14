@@ -1,0 +1,41 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { site } from "../data/site.js";
+import { subjects } from "../data/subjects.js";
+const year = new Date().getFullYear();
+---
+<footer class="bg-ink text-cream/80 mt-24">
+  <div class="mx-auto max-w-6xl px-5 py-14 grid gap-10 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <a href="/" class="flex items-center gap-2.5 font-display font-bold text-lg text-cream">
+        <Logo size={34} /> LearnWithMrCat
+      </a>
+      <p class="mt-4 max-w-sm leading-7">{site.description}</p>
+      <a href={site.instagram} target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-5 text-amber hover:text-cream transition">
+        <Icon name="instagram" class="w-5 h-5" /> {site.instagramHandle}
+      </a>
+    </div>
+    <div>
+      <h3 class="text-cream font-semibold mb-4">Subjects</h3>
+      <ul class="space-y-2 text-sm">
+        {subjects.map((s) => <li><a href={`/subjects/${s.slug}`} class="hover:text-amber transition">{s.name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h3 class="text-cream font-semibold mb-4">Company</h3>
+      <ul class="space-y-2 text-sm">
+        <li><a href="/about" class="hover:text-amber transition">About</a></li>
+        <li><a href="/lessons" class="hover:text-amber transition">Lessons</a></li>
+        <li><a href="/practice" class="hover:text-amber transition">Practice</a></li>
+        <li><a href="/contact" class="hover:text-amber transition">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-cream/10">
+    <div class="mx-auto max-w-6xl px-5 py-6 text-sm flex flex-col sm:flex-row gap-2 justify-between">
+      <p>© {year} LearnWithMrCat. All rights reserved.</p>
+      <p>Made for curious minds.</p>
+    </div>
+  </div>
+</footer>

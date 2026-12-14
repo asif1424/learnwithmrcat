@@ -1,0 +1,100 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { subjects } from "../data/subjects.js";
+import { quizzes } from "../data/quizzes.js";
+
+const available = subjects.filter((s) => (quizzes[s.slug] ?? []).length > 0);
+---
+<BaseLayout title="Practice" description="Quick practice questions from LearnWithMrCat with instant feedback and explanations.">
+  <PageHeader eyebrow="Practice" title="Test yourself in two minutes." intro="Choose a subject, answer a few questions, and get an instant explanation for each one." />
+
+  <section class="mx-auto max-w-6xl px-5 mt-4"><div class="max-w-3xl">
+    <div id="subject-tabs" class="flex flex-wrap gap-2">
+      {available.map((s, i) => (
+        <button type="button" data-subject={s.slug}
+          class:list={["px-4 py-2 rounded-full text-sm font-semibold border transition", i === 0 ? "bg-ink text-cream border-ink" : "bg-white border-ink/10 hover:border-ink/40"]}>
+          {s.name}
+        </button>
+      ))}
+    </div>
+
+    <div id="quiz" class="mt-6 bg-white rounded-3xl border border-ink/5 shadow-sm p-6 md:p-10 min-h-72" aria-live="polite"></div>
+  </div></section>
+
+  <script type="application/json" id="quiz-data" set:html={JSON.stringify(quizzes)} />
+
+  <script>
+    type Question = { q: string; options: string[]; answer: number; why: string };
+    const data: Record<string, Question[]> = JSON.parse(document.getElementById("quiz-data")!.textContent!);
+    const box = document.getElementById("quiz")!;
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>("#subject-tabs button")];
+
+    let questions: Question[] = [];
+    let i = 0;
+    let score = 0;
+
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+    function start(subject: string) {
+      questions = data[subject] ?? [];
+      i = 0;
+      score = 0;
+      tabs.forEach((t) => {
+        const on = t.dataset.subject === subject;
+        t.classList.toggle("bg-ink", on);
+        t.classList.toggle("text-cream", on);
+        t.classList.toggle("border-ink", on);
+        t.classList.toggle("bg-white", !on);
+        t.classList.toggle("border-ink/10", !on);
+      });
+      render();
+    }
+
+    function render() {
+      if (i >= questions.length) {
+        const pct = Math.round((score / questions.length) * 100);
+        box.innerHTML = `
+          <p class="text-sm font-semibold uppercase tracking-widest text-amber-deep">Result</p>
+          <p class="mt-3 font-display text-4xl font-extrabold">${score} / ${questions.length}</p>
+          <p class="mt-3 text-muted text-lg">${pct === 100 ? "Perfect score. Mr Cat is impressed." : pct >= 50 ? "Good work — review the ones you missed." : "Keep going — read the lesson and try again."}</p>
+          <button id="again" type="button" class="mt-8 bg-ink text-cream font-semibold px-6 py-3 rounded-full hover:bg-ink-soft transition">Try again</button>`;
+        document.getElementById("again")!.onclick = () => { i = 0; score = 0; render(); };
+        return;
+      }
+      const { q, options } = questions[i];
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-sm text-muted">
+          <span>Question ${i + 1} of ${questions.length}</span><span id="score">Score ${score}</span>
+        </div>
+        <div class="mt-3 h-1.5 rounded-full bg-sand overflow-hidden"><div class="h-full bg-amber" style="width:${(i / questions.length) * 100}%"></div></div>
+        <p class="mt-7 font-display text-2xl font-bold">${esc(q)}</p>
+        <div class="mt-6 grid gap-3">
+          ${options.map((o, k) => `<button type="button" data-k="${k}" class="opt text-left border border-ink/10 rounded-2xl px-5 py-4 hover:border-ink/40 transition">${esc(o)}</button>`).join("")}
+        </div>
+        <div id="feedback" class="mt-6"></div>`;
+      box.querySelectorAll<HTMLButtonElement>(".opt").forEach((b) => (b.onclick = () => pick(Number(b.dataset.k))));
+    }
+
+    function pick(k: number) {
+      const { answer, why } = questions[i];
+      const buttons = [...box.querySelectorAll<HTMLButtonElement>(".opt")];
+      buttons.forEach((b) => { b.disabled = true; b.classList.remove("hover:border-ink/40"); });
+      buttons[answer].classList.remove("border-ink/10");
+      buttons[answer].classList.add("bg-green-50", "border-green-500");
+      const correct = k === answer;
+      if (correct) score++;
+      else { buttons[k].classList.remove("border-ink/10"); buttons[k].classList.add("bg-red-50", "border-red-400"); }
+      document.getElementById("score")!.textContent = `Score ${score}`;
+      document.getElementById("feedback")!.innerHTML = `
+        <p class="font-semibold ${correct ? "text-green-700" : "text-red-600"}">${correct ? "Correct!" : "Not quite."}</p>
+        <p class="mt-1 text-muted">${esc(why)}</p>
+        <button id="next" type="button" class="mt-5 bg-ink text-cream font-semibold px-6 py-3 rounded-full hover:bg-ink-soft transition">${i + 1 < questions.length ? "Next question" : "See result"}</button>`;
+      document.getElementById("next")!.onclick = () => { i++; render(); };
+    }
+
+    tabs.forEach((t) => (t.onclick = () => start(t.dataset.subject!)));
+    const requested = new URLSearchParams(location.search).get("subject");
+    start(requested && data[requested] ? requested : tabs[0].dataset.subject!);
+  </script>
+</BaseLayout>

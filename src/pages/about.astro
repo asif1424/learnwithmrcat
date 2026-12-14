@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Logo from "../components/Logo.astro";
+import Icon from "../components/Icon.astro";
+import CallToAction from "../components/CallToAction.astro";
+import { site } from "../data/site.js";
+
+const principles = [
+  { icon: "clock", title: "Respect the learner's time", text: "If an idea can be explained in 60 seconds, it should be." },
+  { icon: "layers", title: "Foundations first", text: "Understanding beats memorising. We build from the ground up." },
+  { icon: "check", title: "Accuracy, always", text: "Short never means sloppy. Every lesson is checked for correctness." },
+];
+---
+<BaseLayout title="About" description="LearnWithMrCat makes difficult subjects clear, short and memorable. Meet the brand and its founder.">
+  <PageHeader eyebrow="About" title="Making hard subjects feel simple." intro="LearnWithMrCat is an education brand built on one belief: anyone can understand difficult ideas when they are explained clearly, briefly and with care." />
+
+  <section class="mx-auto max-w-6xl px-5 mt-10 grid md:grid-cols-2 gap-10 items-center">
+    <div class="bg-ink rounded-[2rem] p-10 text-cream">
+      <Logo size={72} />
+      <h2 class="mt-6 text-3xl font-extrabold">Meet Mr Cat</h2>
+      <p class="mt-4 text-cream/75 leading-8">Calm, curious and precise. Mr Cat is the guide in every Reel and lesson — turning equations, words and ideas into short stories you'll remember.</p>
+    </div>
+    <div>
+      <h2 class="text-3xl font-extrabold">Our story</h2>
+      <p class="mt-4 text-lg text-muted leading-8">
+        LearnWithMrCat began as a series of short educational Reels on Instagram covering mathematics, GRE preparation, statistics, AI, physics, finance and history.
+        This website brings those ideas together with written lessons and practice, so learners can go from a 60-second spark to real understanding.
+      </p>
+      <p class="mt-4 text-lg text-muted leading-8">
+        Founded by <strong class="text-ink">{site.founder}</strong>, an engineer and financial engineering researcher working in machine learning and quantitative finance.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-5 mt-24">
+    <h2 class="text-3xl font-extrabold">What we stand for</h2>
+    <div class="mt-8 grid md:grid-cols-3 gap-5">
+      {principles.map((p) => (
+        <div class="bg-white rounded-3xl p-7 border border-ink/5">
+          <span class="text-amber-deep"><Icon name={p.icon} class="w-7 h-7" /></span>
+          <h3 class="mt-4 text-lg font-bold">{p.title}</h3>
+          <p class="mt-2 text-muted leading-7">{p.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <CallToAction />
+</BaseLayout>

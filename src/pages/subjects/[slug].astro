@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import LessonCard from "../../components/LessonCard.astro";
+import Icon from "../../components/Icon.astro";
+import CallToAction from "../../components/CallToAction.astro";
+import { subjects } from "../../data/subjects.js";
+import { lessonsFor } from "../../data/lessons.js";
+import { quizzes } from "../../data/quizzes.js";
+
+export function getStaticPaths() {
+  return subjects.map((subject) => ({ params: { slug: subject.slug }, props: { subject } }));
+}
+const { subject } = Astro.props;
+const list = lessonsFor(subject.slug);
+const hasQuiz = (quizzes[subject.slug] ?? []).length > 0;
+---
+<BaseLayout title={subject.name} description={`${subject.name} lessons from LearnWithMrCat. ${subject.summary}`}>
+  <PageHeader eyebrow="Subject" title={subject.name} intro={subject.summary}>
+    <div class="mt-8 flex flex-wrap gap-3">
+      {hasQuiz && (
+        <a href={`/practice?subject=${subject.slug}`} class="bg-ink text-cream font-semibold px-6 py-3 rounded-full hover:bg-ink-soft transition inline-flex items-center gap-2">
+          <Icon name="check" class="w-5 h-5" /> Practise {subject.name}
+        </a>
+      )}
+      <a href="/subjects" class="bg-white border border-ink/10 font-semibold px-6 py-3 rounded-full hover:border-ink/40 transition">All subjects</a>
+    </div>
+  </PageHeader>
+
+  <section class="mx-auto max-w-6xl px-5 mt-8">
+    {list.length > 0 ? (
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {list.map((l) => <LessonCard lesson={l} />)}
+      </div>
+    ) : (
+      <div class="bg-white rounded-3xl p-10 border border-ink/5 text-center">
+        <p class="font-display text-xl font-bold">Lessons are on the way.</p>
+        <p class="mt-2 text-muted">Follow Mr Cat on Instagram to catch the first {subject.name} Reels.</p>
+      </div>
+    )}
+  </section>
+  <CallToAction />
+</BaseLayout>

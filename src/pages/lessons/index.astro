@@ -1,0 +1,14 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import LessonCard from "../../components/LessonCard.astro";
+import CallToAction from "../../components/CallToAction.astro";
+import { lessons } from "../../data/lessons.js";
+---
+<BaseLayout title="Lessons" description="Short, clear lessons from LearnWithMrCat — each one readable in under five minutes.">
+  <PageHeader eyebrow="Lessons" title="Short lessons you can finish today." intro="Each lesson pairs with a Reel and takes under five minutes to read." />
+  <section class="mx-auto max-w-6xl px-5 mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {lessons.map((l) => <LessonCard lesson={l} />)}
+  </section>
+  <CallToAction />
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../data/site.js";
+---
+<BaseLayout title="Contact" description="Get in touch with LearnWithMrCat for collaborations, partnerships and learner questions.">
+  <PageHeader eyebrow="Contact" title="Let's talk." intro="Questions, collaborations, sponsorships or lesson requests — we'd love to hear from you." />
+
+  <section class="mx-auto max-w-6xl px-5 mt-8 grid md:grid-cols-2 gap-5">
+    <a href={site.instagram} target="_blank" rel="noopener" class="group bg-ink text-cream rounded-3xl p-8 hover:-translate-y-0.5 transition">
+      <Icon name="instagram" class="w-8 h-8 text-amber" />
+      <h2 class="mt-5 text-2xl font-bold">Instagram</h2>
+      <p class="mt-2 text-cream/70">Send a direct message to {site.instagramHandle}. The fastest way to reach us.</p>
+      <span class="mt-6 inline-flex items-center gap-1.5 font-semibold text-amber">Open Instagram <Icon name="arrow" class="w-4 h-4 group-hover:translate-x-1 transition" /></span>
+    </a>
+
+    {site.email ? (
+      <a href={`mailto:${site.email}`} class="group bg-white border border-ink/5 rounded-3xl p-8 hover:-translate-y-0.5 transition">
+        <Icon name="mail" class="w-8 h-8 text-amber-deep" />
+        <h2 class="mt-5 text-2xl font-bold">Email</h2>
+        <p class="mt-2 text-muted">For partnerships and business enquiries.</p>
+        <span class="mt-6 inline-flex items-center gap-1.5 font-semibold text-amber-deep">{site.email}</span>
+      </a>
+    ) : (
+      <div class="bg-white border border-ink/5 rounded-3xl p-8">
+        <Icon name="mail" class="w-8 h-8 text-amber-deep" />
+        <h2 class="mt-5 text-2xl font-bold">Business enquiries</h2>
+        <p class="mt-2 text-muted">For partnerships, sponsorships and collaborations, message us on Instagram and we'll reply with the right contact.</p>
+      </div>
+    )}
+  </section>
+</BaseLayout>

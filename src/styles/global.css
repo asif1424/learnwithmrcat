@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-ink: #121216;
+  --color-ink-soft: #2a2a31;
+  --color-cream: #faf7f2;
+  --color-sand: #f1ebe1;
+  --color-amber: #f2a516;
+  --color-amber-deep: #c77d00;
+  --color-muted: #6b6670;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+}
+
+h1, h2, h3, h4 {
+  @apply font-display tracking-tight;
+}
+
+/* Long-form lesson text */
+.lesson h2 { @apply text-2xl font-bold mt-10 mb-3; }
+.lesson h3 { @apply text-xl font-semibold mt-8 mb-2; }
+.lesson p  { @apply my-4 leading-8 text-ink-soft; }
+.lesson ul { @apply list-disc pl-6 my-4 space-y-2 text-ink-soft; }
+.lesson ol { @apply list-decimal pl-6 my-4 space-y-2 text-ink-soft; }
+.lesson strong { @apply text-ink font-semibold; }
+.lesson code { @apply bg-sand px-1.5 py-0.5 rounded text-[0.95em]; }
+.lesson blockquote { @apply border-l-4 border-amber bg-sand/60 rounded-r-xl px-5 py-3 my-6; }
+.lesson blockquote p { @apply my-1; }
+.lesson table { @apply w-full my-6 text-left border-collapse; }
+.lesson th { @apply border-b-2 border-ink/15 py-2 pr-4 font-semibold; }
+.lesson td { @apply border-b border-ink/10 py-2 pr-4 text-ink-soft; }

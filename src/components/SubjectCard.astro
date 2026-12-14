@@ -1,0 +1,19 @@
+---
+import Icon from "./Icon.astro";
+import { lessonsFor } from "../data/lessons.js";
+interface Props { subject: { slug: string; name: string; icon: string; summary: string } }
+const { subject } = Astro.props;
+const count = lessonsFor(subject.slug).length;
+---
+<a href={`/subjects/${subject.slug}`}
+   class="group flex flex-col bg-white rounded-3xl p-7 border border-ink/5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
+  <div class="w-12 h-12 rounded-2xl bg-ink text-amber grid place-items-center">
+    <Icon name={subject.icon} class="w-6 h-6" />
+  </div>
+  <h3 class="mt-5 text-xl font-bold">{subject.name}</h3>
+  <p class="mt-2 text-muted leading-7 flex-1">{subject.summary}</p>
+  <span class="mt-5 text-sm font-semibold text-amber-deep inline-flex items-center gap-1.5">
+    {count > 0 ? `${count} lesson${count > 1 ? "s" : ""}` : "Lessons coming soon"}
+    <Icon name="arrow" class="w-4 h-4 group-hover:translate-x-1 transition" />
+  </span>
+</a>
