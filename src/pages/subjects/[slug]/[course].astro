@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Icon from "../../../components/Icon.astro";
+import CallToAction from "../../../components/CallToAction.astro";
+import { courses } from "../../../data/courses.js";
+import { getSubject } from "../../../data/subjects.js";
+import { lessonsForCourse } from "../../../data/lessons.js";
+import { quizzes } from "../../../data/quizzes.js";
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { slug: course.subject, course: course.slug }, props: { course } }));
+}
+const { course } = Astro.props;
+const subject = getSubject(course.subject);
+const list = lessonsForCourse(course.slug);
+const minutes = list.reduce((sum, l) => sum + (l.minutes ?? 0), 0);
+const hasQuiz = (quizzes[course.subject] ?? []).length > 0;
+---
+<BaseLayout title={course.title} description={`${course.title} — a free ${subject?.name} course from LearnWithMrCat. ${course.summary}`}>
+  <!-- Header -->
+  <section class="mx-auto max-w-6xl px-5 pt-14 md:pt-20">
+    <nav aria-label="Breadcrumb" class="text-sm font-medium text-muted">
+      <a href="/subjects" class="hover:text-ink transition">Subjects</a>
+      <span class="mx-2 text-ink/25">/</span>
+      <a href={`/subjects/${subject?.slug}`} class="hover:text-ink transition">{subject?.name}</a>
+    </nav>
+    <p class="eyebrow mt-8">Course{course.level && ` · ${course.level}`}</p>
+    <h1 class="mt-4 max-w-3xl text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-[-0.03em]">{course.title}</h1>
+    <p class="mt-6 max-w-2xl text-lg md:text-xl text-muted leading-8">{course.summary}</p>
+    <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-muted">
+      <span class="inline-flex items-center gap-1.5"><Icon name="book" class="w-4 h-4" /> {list.length} lesson{list.length === 1 ? "" : "s"}</span>
+      {minutes > 0 && <span class="inline-flex items-center gap-1.5"><Icon name="clock" class="w-4 h-4" /> About {minutes} min of reading</span>}
+    </p>
+    <div class="mt-9 flex flex-wrap gap-3">
+      {list.length > 0 && (
+        <a href={`/lessons/${list[0].slug}`} class="group bg-ink text-cream font-semibold px-7 py-4 rounded-full shadow-lift hover:bg-ink-soft transition inline-flex items-center gap-2">
+          Start the course <Icon name="arrow" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+        </a>
+      )}
+      {hasQuiz && (
+        <a href={`/practice?subject=${course.subject}`} class="bg-white border border-ink/10 font-semibold px-7 py-4 rounded-full shadow-soft hover:border-ink/30 transition inline-flex items-center gap-2">
+          <Icon name="check" class="w-5 h-5" /> Practise
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- Syllabus + outcomes -->
+  <section class="mx-auto max-w-6xl px-5 mt-16 md:mt-24 grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-14 items-start">
+    <div>
+      <h2 class="text-2xl md:text-3xl font-extrabold">Course outline</h2>
+      <ol class="mt-8 space-y-4">
+        {list.map((l, i) => (
+          <li>
+            <a href={`/lessons/${l.slug}`} class="card group flex items-start gap-5 p-5 sm:p-6">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber/15 font-display font-extrabold text-amber-deep">{i + 1}</span>
+              <span class="min-w-0 flex-1">
+                <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <span class="font-display text-lg font-bold group-hover:text-amber-deep transition">{l.title}</span>
+                  {l.minutes && <span class="text-xs font-semibold uppercase tracking-wider text-muted">{l.minutes} min</span>}
+                </span>
+                <span class="mt-1.5 block text-muted leading-7">{l.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    {course.outcomes?.length > 0 && (
+      <aside class="lg:sticky lg:top-28 rounded-[2rem] bg-sand p-8">
+        <h2 class="text-xl font-extrabold">What you'll learn</h2>
+        <ul class="mt-6 space-y-4">
+          {course.outcomes.map((o) => (
+            <li class="flex gap-3 leading-7 text-ink-soft">
+              <Icon name="check" class="mt-0.5 w-5 h-5 shrink-0 text-amber-deep" /> {o}
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </section>
+
+  <div class="h-4 md:h-8"></div>
+  <CallToAction />
+</BaseLayout>

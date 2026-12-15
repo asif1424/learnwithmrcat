@@ -1,6 +1,6 @@
 ---
 title: "GRE Vocabulary: Set 1"
-subject: gre
+subject: gre-verbal
 summary: Five high-frequency GRE words with meanings, memory hooks and example sentences.
 minutes: 4
 order: 1

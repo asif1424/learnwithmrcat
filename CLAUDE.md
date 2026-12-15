@@ -1,11 +1,11 @@
 # LearnWithMrCat — business website
 
 Professional website for the LearnWithMrCat education brand (Instagram @learnwith_mrcat).
-Mascot: a black cat ("Mr Cat"). Subjects: Mathematics, GRE, Statistics, AI, Physics, Finance, History.
+Mascot: a black cat ("Mr Cat"). Subjects: Mathematics, Statistics & Probability, Machine Learning, Deep Learning, Quantitative Finance, GRE Quant, GRE Verbal.
 
 ## Stack
 - Astro (static site) + Tailwind CSS v4 (via `@tailwindcss/vite`)
-- Fonts: Plus Jakarta Sans (headings), Inter (body) — self-hosted via @fontsource
+- Fonts: Plus Jakarta Sans (headings), Inter (body and UI), Source Serif 4 (lesson text) — self-hosted via @fontsource
 - Sitemap via `@astrojs/sitemap`; deploy target: Vercel
 
 ## Commands
@@ -16,9 +16,13 @@ Mascot: a black cat ("Mr Cat"). Subjects: Mathematics, GRE, Statistics, AI, Phys
 ## Structure
 - `src/data/site.js` — business details (name, Instagram, email, founder). Edit here, not in pages.
 - `src/data/subjects.js` — the subject list; each gets `/subjects/<slug>`
+- `src/data/courses.js` — courses inside a subject; each gets `/subjects/<subject>/<slug>`
 - `src/data/quizzes.js` — practice questions per subject (`answer` is a 0-based index)
 - `src/data/lessons.js` — loads every Markdown file in `src/lessons/`
-- `src/lessons/*.md` — lessons; frontmatter: `title`, `subject` (a subject slug), `summary`, `minutes`, `order`, optional `reel` (Instagram URL)
+- `src/lessons/*.md` — lessons; frontmatter: `title`, `subject` (a subject slug), `summary`, `minutes`, `order`, optional `reel` (Instagram URL), optional `course` (a course slug; `order` then sets its position in the course)
+  - Optional lesson video: `video` (path under `public/`, e.g. `/videos/<slug>.mp4`, 9:16), `videoPoster` (image path) and `videoTranscript` (the narration). Shown beside the lesson on desktop, above it on mobile.
+  - Maths uses KaTeX with **double** dollars: `$$x^2$$` inline, or `$$` on their own lines for a display formula. A single `$` is plain text (safe for prices).
+- `src/components/ReaderControls.astro` — lesson reader theme (Light/Sepia/Dark) and text size, saved in localStorage; colours are the `--r-*` tokens in `global.css`
 - `src/components/` — Header, Footer, Logo, Icon, cards, CTA, PageHeader
 - `src/layouts/BaseLayout.astro` — SEO meta, Open Graph, header/footer
 - `src/styles/global.css` — Tailwind theme (brand colours) and `.lesson` typography

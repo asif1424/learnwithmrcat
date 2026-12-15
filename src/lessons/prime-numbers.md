@@ -1,9 +1,10 @@
 ---
 title: What Is a Prime Number?
 subject: mathematics
+course: number-systems-arithmetic
 summary: The building blocks of every whole number — and how to spot them fast.
 minutes: 3
-order: 1
+order: 5
 ---
 
 A **prime number** is a whole number greater than 1 that has exactly two factors: **1 and itself**.

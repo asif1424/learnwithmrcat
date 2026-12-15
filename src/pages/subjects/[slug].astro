@@ -2,17 +2,21 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import LessonCard from "../../components/LessonCard.astro";
+import CourseCard from "../../components/CourseCard.astro";
 import Icon from "../../components/Icon.astro";
 import CallToAction from "../../components/CallToAction.astro";
 import { subjects } from "../../data/subjects.js";
 import { lessonsFor } from "../../data/lessons.js";
 import { quizzes } from "../../data/quizzes.js";
+import { coursesFor } from "../../data/courses.js";
 
 export function getStaticPaths() {
   return subjects.map((subject) => ({ params: { slug: subject.slug }, props: { subject } }));
 }
 const { subject } = Astro.props;
-const list = lessonsFor(subject.slug);
+const subjectCourses = coursesFor(subject.slug);
+// Lessons that belong to a course are listed on the course page instead.
+const list = lessonsFor(subject.slug).filter((l) => !l.course);
 const hasQuiz = (quizzes[subject.slug] ?? []).length > 0;
 ---
 <BaseLayout title={subject.name} description={`${subject.name} lessons from LearnWithMrCat. ${subject.summary}`}>
@@ -27,17 +31,31 @@ const hasQuiz = (quizzes[subject.slug] ?? []).length > 0;
     </div>
   </PageHeader>
 
-  <section class="mx-auto max-w-6xl px-5 mt-8">
-    {list.length > 0 ? (
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+  {subjectCourses.length > 0 && (
+    <section class="mx-auto max-w-6xl px-5 mt-8">
+      <h2 class="text-2xl md:text-3xl font-extrabold">Courses</h2>
+      <div class="mt-6 grid gap-6">
+        {subjectCourses.map((c) => <CourseCard course={c} />)}
+      </div>
+    </section>
+  )}
+
+  {list.length > 0 && (
+    <section class={`mx-auto max-w-6xl px-5 ${subjectCourses.length > 0 ? "mt-16" : "mt-8"}`}>
+      {subjectCourses.length > 0 && <h2 class="text-2xl md:text-3xl font-extrabold mb-6">More lessons</h2>}
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {list.map((l) => <LessonCard lesson={l} />)}
       </div>
-    ) : (
-      <div class="bg-white rounded-3xl p-10 border border-ink/5 text-center">
+    </section>
+  )}
+
+  {subjectCourses.length === 0 && list.length === 0 && (
+    <section class="mx-auto max-w-6xl px-5 mt-8">
+      <div class="card p-10 text-center">
         <p class="font-display text-xl font-bold">Lessons are on the way.</p>
         <p class="mt-2 text-muted">Follow Mr Cat on Instagram to catch the first {subject.name} Reels.</p>
       </div>
-    )}
-  </section>
+    </section>
+  )}
   <CallToAction />
 </BaseLayout>

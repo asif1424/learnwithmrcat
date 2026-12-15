@@ -1,8 +1,11 @@
 ---
+import "katex/dist/katex.min.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import LessonCard from "../../components/LessonCard.astro";
-import { lessons, lessonsFor } from "../../data/lessons.js";
+import ReaderControls from "../../components/ReaderControls.astro";
+import { lessons, lessonsFor, lessonsForCourse } from "../../data/lessons.js";
+import { getCourse } from "../../data/courses.js";
 import { getSubject } from "../../data/subjects.js";
 import { quizzes } from "../../data/quizzes.js";
 import { site } from "../../data/site.js";
@@ -13,31 +16,100 @@ export function getStaticPaths() {
 const { lesson } = Astro.props;
 const { Content } = lesson;
 const subject = getSubject(lesson.subject);
-const related = lessonsFor(lesson.subject).filter((l) => l.slug !== lesson.slug).slice(0, 3);
+const course = lesson.course ? getCourse(lesson.course) : undefined;
+const courseLessons = course ? lessonsForCourse(course.slug) : [];
+const position = courseLessons.findIndex((l) => l.slug === lesson.slug);
+const prev = position > 0 ? courseLessons[position - 1] : undefined;
+const next = position >= 0 ? courseLessons[position + 1] : undefined;
+const related = course
+  ? []
+  : lessonsFor(lesson.subject).filter((l) => l.slug !== lesson.slug && !l.course).slice(0, 3);
 const hasQuiz = (quizzes[lesson.subject] ?? []).length > 0;
 ---
-<BaseLayout title={lesson.title} description={lesson.summary}>
-  <article class="mx-auto max-w-3xl px-5 pt-14">
-    <a href={`/subjects/${subject?.slug}`} class="text-sm font-semibold text-amber-deep">← {subject?.name}</a>
+<BaseLayout title={lesson.title} description={lesson.summary} reader>
+  <div class={`mx-auto px-5 pt-12 md:pt-14 ${lesson.video ? "max-w-6xl" : "max-w-3xl"}`}>
+  <header class={lesson.video ? "max-w-3xl" : ""}>
+    {course ? (
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold">
+        <a href={`/subjects/${course.subject}/${course.slug}`} class="text-amber-deep">← {course.title}</a>
+        <span class="text-muted">Lesson {position + 1} of {courseLessons.length}</span>
+      </div>
+    ) : (
+      <a href={`/subjects/${subject?.slug}`} class="text-sm font-semibold text-amber-deep">← {subject?.name}</a>
+    )}
     <h1 class="mt-4 text-4xl md:text-5xl font-extrabold leading-tight">{lesson.title}</h1>
     <p class="mt-4 text-lg text-muted leading-8">{lesson.summary}</p>
-    {lesson.minutes && <p class="mt-4 text-sm text-muted inline-flex items-center gap-1.5"><Icon name="clock" class="w-4 h-4" /> {lesson.minutes} min read</p>}
 
-    <div class="lesson mt-8 bg-white rounded-3xl border border-ink/5 p-6 md:p-10">
-      <Content />
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+      {lesson.minutes && <p class="text-sm text-muted inline-flex items-center gap-1.5"><Icon name="clock" class="w-4 h-4" /> {lesson.minutes} min read</p>}
+      <ReaderControls />
+    </div>
+  </header>
+
+  <div class={lesson.video ? "mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:items-start" : ""}>
+    {lesson.video && (
+      <aside class="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24" aria-label="Lesson video">
+        <div class="reader-card mx-auto max-w-[300px] rounded-3xl p-3">
+          <video class="block w-full aspect-[9/16] rounded-2xl bg-ink" controls playsinline preload="metadata" poster={lesson.videoPoster}>
+            <source src={lesson.video} type="video/mp4" />
+          </video>
+          <div class="px-2 pt-4 pb-2">
+            <p class="font-display font-bold inline-flex items-center gap-2"><Icon name="play" class="w-4 h-4 text-amber-deep" /> Watch in 40 seconds</p>
+            <p class="mt-1 text-sm text-muted leading-6">The whole lesson, animated by Mr Cat.</p>
+            {lesson.videoTranscript && (
+              <details class="mt-3 text-sm">
+                <summary class="cursor-pointer font-semibold text-amber-deep">Transcript</summary>
+                <p class="mt-2 text-muted leading-6">{lesson.videoTranscript}</p>
+              </details>
+            )}
+          </div>
+        </div>
+      </aside>
+    )}
+
+  <article class={lesson.video ? "lg:col-start-1 lg:row-start-1 min-w-0" : ""}>
+
+    <div class={`reader-card rounded-3xl ${lesson.video ? "" : "mt-6"} px-5 py-8 sm:px-8 md:px-12 md:py-12`}>
+      <div class="lesson">
+        <Content />
+      </div>
     </div>
 
     <div class="mt-8 flex flex-wrap gap-3">
       {hasQuiz && (
-        <a href={`/practice?subject=${lesson.subject}`} class="bg-ink text-cream font-semibold px-6 py-3 rounded-full hover:bg-ink-soft transition inline-flex items-center gap-2">
+        <a href={`/practice?subject=${lesson.subject}`} class="reader-primary font-semibold px-6 py-3 rounded-full transition inline-flex items-center gap-2">
           <Icon name="check" class="w-5 h-5" /> Test yourself
         </a>
       )}
-      <a href={lesson.reel ?? site.instagram} target="_blank" rel="noopener" class="bg-white border border-ink/10 font-semibold px-6 py-3 rounded-full hover:border-ink/40 transition inline-flex items-center gap-2">
+      <a href={lesson.reel ?? site.instagram} target="_blank" rel="noopener" class="reader-secondary font-semibold px-6 py-3 rounded-full transition inline-flex items-center gap-2">
         <Icon name="play" class="w-4 h-4" /> Watch the Reel
       </a>
     </div>
+
+    {course && (
+      <nav aria-label="Course navigation" class="mt-12 grid gap-4 sm:grid-cols-2">
+        {prev ? (
+          <a href={`/lessons/${prev.slug}`} class="card group p-6">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">← Previous</span>
+            <span class="mt-2 block font-display font-bold group-hover:text-amber-deep transition">{prev.title}</span>
+          </a>
+        ) : <span class="hidden sm:block"></span>}
+        {next ? (
+          <a href={`/lessons/${next.slug}`} class="card group p-6 sm:text-right">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Next lesson →</span>
+            <span class="mt-2 block font-display font-bold group-hover:text-amber-deep transition">{next.title}</span>
+          </a>
+        ) : (
+          <a href={`/subjects/${course.subject}/${course.slug}`} class="card group p-6 sm:text-right">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Course complete</span>
+            <span class="mt-2 block font-display font-bold group-hover:text-amber-deep transition">Back to {course.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
   </article>
+  </div>
+  </div>
 
   {related.length > 0 && (
     <section class="mx-auto max-w-6xl px-5 mt-20">

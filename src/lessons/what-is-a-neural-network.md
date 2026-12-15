@@ -1,6 +1,6 @@
 ---
 title: What Is a Neural Network?
-subject: ai
+subject: deep-learning
 summary: The core idea behind modern AI, explained without heavy maths.
 minutes: 4
 order: 1

@@ -1,0 +1,70 @@
+---
+// Theme (Light / Sepia / Dark) and text size (A− / A+) for lesson pages.
+// The choice is saved in localStorage; BaseLayout applies it before first paint.
+const themes = [
+  { id: "light", label: "Light" },
+  { id: "sepia", label: "Sepia" },
+  { id: "dark", label: "Dark" },
+];
+---
+<div class="reader-controls flex flex-wrap items-center gap-2" data-reader-controls>
+  <div class="reader-group" role="group" aria-label="Reading theme">
+    {themes.map((t) => (
+      <button type="button" class="reader-btn" data-theme={t.id} aria-pressed={t.id === "light" ? "true" : "false"}>{t.label}</button>
+    ))}
+  </div>
+  <div class="reader-group" role="group" aria-label="Text size">
+    <button type="button" class="reader-btn" data-size="-1" aria-label="Smaller text">A−</button>
+    <button type="button" class="reader-btn text-base" data-size="1" aria-label="Larger text">A+</button>
+  </div>
+</div>
+
+<script>
+  const THEME_KEY = "mrcat-reader-theme";
+  const SIZE_KEY = "mrcat-reader-size";
+  // Keep in sync with the inline script in BaseLayout.astro.
+  const SCALES: Record<number, number> = { [-2]: 0.85, [-1]: 0.92, 0: 1, 1: 1.1, 2: 1.2, 3: 1.32 };
+  const MIN = -2;
+  const MAX = 3;
+  const root = document.documentElement;
+
+  const read = (key: string) => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+  const write = (key: string, value: string) => {
+    try { localStorage.setItem(key, value); } catch { /* storage unavailable: still works for this visit */ }
+  };
+
+  let theme = root.dataset.reader ?? "light";
+  let size = Number.parseInt(read(SIZE_KEY) ?? "0", 10);
+  if (!(size in SCALES)) size = 0;
+
+  function render() {
+    root.dataset.reader = theme;
+    root.style.setProperty("--r-scale", String(SCALES[size]));
+    document.querySelectorAll<HTMLButtonElement>("[data-reader-controls] [data-theme]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.theme === theme));
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-reader-controls] [data-size]").forEach((b) => {
+      const step = Number(b.dataset.size);
+      b.disabled = step < 0 ? size <= MIN : size >= MAX;
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-reader-controls] [data-theme]").forEach((b) => {
+    b.addEventListener("click", () => {
+      theme = b.dataset.theme ?? "light";
+      write(THEME_KEY, theme);
+      render();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-reader-controls] [data-size]").forEach((b) => {
+    b.addEventListener("click", () => {
+      size = Math.min(MAX, Math.max(MIN, size + Number(b.dataset.size)));
+      write(SIZE_KEY, String(size));
+      render();
+    });
+  });
+
+  render();
+</script>

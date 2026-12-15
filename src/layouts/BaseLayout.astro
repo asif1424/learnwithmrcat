@@ -4,17 +4,30 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { site } from "../data/site.js";
 
-interface Props { title?: string; description?: string }
-const { title, description = site.description } = Astro.props;
+// `reader` turns on the lesson reader themes (light / sepia / dark) for this page.
+interface Props { title?: string; description?: string; reader?: boolean }
+const { title, description = site.description, reader = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og-image.png", Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-reader={reader ? "light" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {reader && (
+      <script is:inline>
+        // Apply the saved reader theme and text size before the page paints (no flash).
+        try {
+          var t = localStorage.getItem("mrcat-reader-theme");
+          if (t === "sepia" || t === "dark") document.documentElement.dataset.reader = t;
+          var s = parseInt(localStorage.getItem("mrcat-reader-size") || "0", 10);
+          var scales = { "-2": 0.85, "-1": 0.92, "0": 1, "1": 1.1, "2": 1.2, "3": 1.32 };
+          if (scales[s]) document.documentElement.style.setProperty("--r-scale", scales[s]);
+        } catch (e) {}
+      </script>
+    )}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

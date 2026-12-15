@@ -5,7 +5,7 @@ import SubjectCard from "../../components/SubjectCard.astro";
 import CallToAction from "../../components/CallToAction.astro";
 import { subjects } from "../../data/subjects.js";
 ---
-<BaseLayout title="Subjects" description="Explore LearnWithMrCat subjects: mathematics, GRE, statistics, AI, physics, finance and history.">
+<BaseLayout title="Subjects" description="Explore LearnWithMrCat subjects: mathematics, statistics and probability, machine learning, deep learning, quantitative finance, GRE Quant and GRE Verbal.">
   <PageHeader eyebrow="Subjects" title="Seven subjects. One clear way to learn." intro="Pick a subject to see its lessons. New lessons are added alongside every Reel." />
   <section class="mx-auto max-w-6xl px-5 mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
     {subjects.map((s) => <SubjectCard subject={s} />)}

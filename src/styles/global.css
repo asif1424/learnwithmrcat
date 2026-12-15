@@ -1,10 +1,12 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/source-serif-4";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
 
   --color-ink: #121216;
   --color-ink-soft: #2a2a31;
@@ -13,6 +15,39 @@
   --color-amber: #f2a516;
   --color-amber-deep: #c77d00;
   --color-muted: #6b6670;
+
+  --shadow-soft: 0 1px 2px rgb(18 18 22 / 0.04), 0 8px 24px -12px rgb(18 18 22 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(18 18 22 / 0.04), 0 22px 44px -18px rgb(18 18 22 / 0.22);
+  --shadow-device: 0 50px 90px -30px rgb(18 18 22 / 0.55), 0 18px 36px -18px rgb(18 18 22 / 0.35);
+}
+
+/* Refined card: white surface, hairline border, soft shadow, gentle lift on hover */
+@utility card {
+  background-color: #fff;
+  border: 1px solid rgb(18 18 22 / 0.06);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: rgb(18 18 22 / 0.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover { transform: none; }
+  }
+}
+
+/* Small uppercase label above section headings */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-amber-deep);
 }
 
 html {
@@ -27,16 +62,220 @@ h1, h2, h3, h4 {
   @apply font-display tracking-tight;
 }
 
-/* Long-form lesson text */
-.lesson h2 { @apply text-2xl font-bold mt-10 mb-3; }
-.lesson h3 { @apply text-xl font-semibold mt-8 mb-2; }
-.lesson p  { @apply my-4 leading-8 text-ink-soft; }
-.lesson ul { @apply list-disc pl-6 my-4 space-y-2 text-ink-soft; }
-.lesson ol { @apply list-decimal pl-6 my-4 space-y-2 text-ink-soft; }
-.lesson strong { @apply text-ink font-semibold; }
-.lesson code { @apply bg-sand px-1.5 py-0.5 rounded text-[0.95em]; }
-.lesson blockquote { @apply border-l-4 border-amber bg-sand/60 rounded-r-xl px-5 py-3 my-6; }
-.lesson blockquote p { @apply my-1; }
-.lesson table { @apply w-full my-6 text-left border-collapse; }
-.lesson th { @apply border-b-2 border-ink/15 py-2 pr-4 font-semibold; }
-.lesson td { @apply border-b border-ink/10 py-2 pr-4 text-ink-soft; }
+/* ------------------------------------------------------------------
+   Lesson reader
+   Lesson pages set <html data-reader="light|sepia|dark">. Every colour on
+   those pages comes from the --r-* tokens below, so one switch re-themes
+   the header, the lesson card, boxes, tables, code and formulas.
+   ------------------------------------------------------------------ */
+html[data-reader] {
+  --r-base: 17px;
+  --r-scale: 1;
+
+  --r-page: #faf7f2;
+  --r-card: #ffffff;
+  --r-text: #121216;
+  --r-strong: #121216;
+  --r-muted: #5f5a64;
+  --r-accent: #c77d00;
+  --r-border: rgb(18 18 22 / 0.08);
+  --r-rule: rgb(18 18 22 / 0.12);
+  --r-box: #f6f0e5;
+  --r-box-edge: #f2a516;
+  --r-code: #f1ebe1;
+  --r-control: #ffffff;
+  --r-control-on: #121216;
+  --r-control-on-text: #faf7f2;
+  --r-primary: #121216;
+  --r-primary-text: #faf7f2;
+}
+@media (min-width: 768px) {
+  html[data-reader] { --r-base: 18px; }
+}
+html[data-reader="sepia"] {
+  --r-page: #efe4cf;
+  --r-card: #f7efdf;
+  --r-text: #3b2f20;
+  --r-strong: #2a2015;
+  --r-muted: #6b5a42;
+  --r-accent: #8a5a00;
+  --r-border: rgb(59 47 32 / 0.12);
+  --r-rule: rgb(59 47 32 / 0.18);
+  --r-box: #efe2c6;
+  --r-box-edge: #c98a1b;
+  --r-code: #ebdcbf;
+  --r-control: #f7efdf;
+  --r-control-on: #3b2f20;
+  --r-control-on-text: #f7efdf;
+  --r-primary: #3b2f20;
+  --r-primary-text: #f7efdf;
+}
+html[data-reader="dark"] {
+  color-scheme: dark;
+  --r-page: #121216;
+  --r-card: #1c1c22;
+  --r-text: #e8e2d8;
+  --r-strong: #fff8ec;
+  --r-muted: #a9a2ae;
+  --r-accent: #f2a516;
+  --r-border: rgb(255 255 255 / 0.08);
+  --r-rule: rgb(255 255 255 / 0.14);
+  --r-box: rgb(242 165 22 / 0.09);
+  --r-box-edge: #f2a516;
+  --r-code: #2a2a31;
+  --r-control: #1c1c22;
+  --r-control-on: #e8e2d8;
+  --r-control-on-text: #121216;
+  --r-primary: #f2a516;
+  --r-primary-text: #121216;
+}
+
+html[data-reader] body {
+  background-color: var(--r-page);
+  color: var(--r-text);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Header and footer follow the reader theme */
+html[data-reader] header {
+  background-color: color-mix(in srgb, var(--r-page) 88%, transparent);
+  border-color: var(--r-border);
+}
+html[data-reader] header .text-ink { color: var(--r-text); }
+html[data-reader] header .text-muted { color: var(--r-muted); }
+html[data-reader] header .text-muted:hover { color: var(--r-text); }
+html[data-reader] header .text-amber-deep { color: var(--r-accent); }
+html[data-reader] header a.bg-ink { background-color: var(--r-primary); color: var(--r-primary-text); }
+html[data-reader] header details > div { background-color: var(--r-card); border-color: var(--r-border); }
+html[data-reader] header details > div a:hover { background-color: var(--r-code); }
+html[data-reader="dark"] footer { border-top: 1px solid var(--r-border); }
+
+/* Everything else on the page */
+html[data-reader] main .text-muted { color: var(--r-muted); }
+html[data-reader] main .text-amber-deep { color: var(--r-accent); }
+html[data-reader] main .card {
+  background-color: var(--r-card);
+  border-color: var(--r-border);
+}
+
+/* Reader controls */
+.reader-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--r-control);
+  border: 1px solid var(--r-border);
+}
+.reader-btn {
+  min-width: 2.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--r-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.reader-btn:hover:not(:disabled):not([aria-pressed="true"]) { color: var(--r-text); }
+.reader-btn[aria-pressed="true"] { background-color: var(--r-control-on); color: var(--r-control-on-text); }
+.reader-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.reader-btn:focus-visible { outline: 2px solid var(--r-accent); outline-offset: 2px; }
+
+.reader-card {
+  background-color: var(--r-card);
+  border: 1px solid var(--r-border);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.reader-primary { background-color: var(--r-primary); color: var(--r-primary-text); }
+.reader-primary:hover { opacity: 0.9; }
+.reader-secondary { background-color: var(--r-card); color: var(--r-text); border: 1px solid var(--r-border); }
+.reader-secondary:hover { border-color: var(--r-muted); }
+
+/* ------------------------------------------------------------------
+   Long-form lesson text
+   ------------------------------------------------------------------ */
+.lesson {
+  max-width: 70ch;
+  margin-inline: auto;
+  font-family: var(--font-serif);
+  font-size: calc(var(--r-base, 18px) * var(--r-scale, 1));
+  line-height: 1.75;
+  color: var(--r-text, #121216);
+  font-optical-sizing: auto;
+  overflow-wrap: break-word;
+}
+.lesson > :first-child { margin-top: 0; }
+.lesson > :last-child { margin-bottom: 0; }
+
+.lesson h2,
+.lesson h3 {
+  font-family: var(--font-display);
+  color: var(--r-strong, #121216);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.lesson h2 { font-size: 1.4em; font-weight: 700; margin: 2em 0 0.6em; }
+.lesson h3 { font-size: 1.15em; font-weight: 650; margin: 1.6em 0 0.5em; }
+
+.lesson p { margin: 1em 0; }
+.lesson ul,
+.lesson ol { margin: 1em 0; padding-left: 1.4em; }
+.lesson ul { list-style: disc; }
+.lesson ol { list-style: decimal; }
+.lesson li { margin: 0.4em 0; padding-left: 0.2em; }
+.lesson li::marker { color: var(--r-accent, #c77d00); }
+.lesson strong { color: var(--r-strong, #121216); font-weight: 650; }
+.lesson a { color: var(--r-accent, #c77d00); text-decoration: underline; text-underline-offset: 3px; }
+
+.lesson code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.12em 0.4em;
+  border-radius: 0.35em;
+  background-color: var(--r-code, #f1ebe1);
+}
+
+/* Lesson boxes (blockquotes, e.g. "Mr Cat's tip") */
+.lesson blockquote {
+  margin: 1.75em 0;
+  padding: 0.9em 1.2em;
+  border-left: 4px solid var(--r-box-edge, #f2a516);
+  border-radius: 0 0.9em 0.9em 0;
+  background-color: var(--r-box, #f6f0e5);
+  color: var(--r-text, #121216);
+}
+.lesson blockquote p { margin: 0.35em 0; }
+
+/* Tables: UI font and tabular figures for easy scanning */
+.lesson .table-wrap { margin: 1.5em 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lesson table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.85em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.lesson th,
+.lesson td { max-width: 15em; vertical-align: top; }
+.lesson th {
+  padding: 0.6em 1em 0.6em 0;
+  font-weight: 600;
+  color: var(--r-strong, #121216);
+  border-bottom: 2px solid var(--r-rule, rgb(18 18 22 / 0.12));
+}
+.lesson td {
+  padding: 0.6em 1em 0.6em 0;
+  border-bottom: 1px solid var(--r-rule, rgb(18 18 22 / 0.12));
+}
+
+/* KaTeX formulas inherit the theme's text colour */
+.lesson .katex { font-size: 1.08em; color: inherit; }
+.lesson .katex-display {
+  margin: 1.4em 0;
+  padding: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

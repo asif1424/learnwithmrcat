@@ -1,6 +1,6 @@
 ---
 title: The Power of Compound Interest
-subject: finance
+subject: quantitative-finance
 summary: How "interest on interest" turns small, steady savings into large sums.
 minutes: 4
 order: 1
@@ -10,7 +10,9 @@ order: 1
 
 ## The formula
 
-A = P (1 + r)ⁿ
+$$
+A = P\,(1 + r)^n
+$$
 
 - **P** — the starting amount (principal)
 - **r** — the yearly interest rate (as a decimal)
