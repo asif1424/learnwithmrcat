@@ -1,0 +1,36 @@
+---
+// Practice questions added in the admin. `answer` is the number of the correct option (1, 2, 3 …).
+interface Q { question: string; options: string[]; answer: number; explanation?: string }
+const { questions } = Astro.props as { questions: Q[] };
+---
+<section class="practice mt-10" aria-label="Practice questions">
+  <h2 class="font-display text-xl font-bold">Practice</h2>
+  <ol class="mt-4 space-y-6">
+    {questions.map((q, i) => (
+      <li class="practice-q" data-answer={String(Math.max(1, Number(q.answer) || 1) - 1)}>
+        <p class="font-semibold">{i + 1}. {q.question}</p>
+        <div class="mt-3 grid gap-2">
+          {q.options.map((o, k) => <button type="button" class="practice-opt" data-k={k}>{o}</button>)}
+        </div>
+        <p class="practice-feedback mt-3 hidden"></p>
+        {q.explanation && <p class="practice-why mt-1 hidden text-muted">{q.explanation}</p>}
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>(".practice-q").forEach((q) => {
+    const answer = Number(q.dataset.answer);
+    const opts = [...q.querySelectorAll<HTMLButtonElement>(".practice-opt")];
+    opts.forEach((b) => b.addEventListener("click", () => {
+      const k = Number(b.dataset.k);
+      opts.forEach((o) => (o.disabled = true));
+      opts[answer]?.classList.add("is-correct");
+      if (k !== answer) b.classList.add("is-wrong");
+      const fb = q.querySelector<HTMLElement>(".practice-feedback")!;
+      fb.textContent = k === answer ? "Correct!" : "Not quite — the correct answer is highlighted.";
+      fb.classList.remove("hidden");
+      q.querySelector(".practice-why")?.classList.remove("hidden");
+    }));
+  });
+</script>

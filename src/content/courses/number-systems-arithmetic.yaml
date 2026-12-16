@@ -1,0 +1,33 @@
+title: Number Systems & Arithmetic
+subtitle: Master the building blocks of all mathematics
+subject: mathematics
+level: Beginner
+status: published
+order: 1
+summary: "The foundations every other topic builds on: the types of numbers, place value, order of operations, divisibility, primes, HCF and LCM, and fractions, decimals and percentages."
+outcomes:
+  - Tell natural, whole, integer, rational, irrational and real numbers apart
+  - Read and convert numbers in base 10, base 2 and base 16
+  - Evaluate any expression in the right order
+  - Test divisibility by 2 to 11 in your head
+  - Break numbers into primes and find HCF and LCM
+  - Move freely between fractions, decimals and percentages
+modules:
+  - title: The World of Numbers
+    lessons:
+      - types-of-numbers
+      - the-number-line
+      - rational-vs-irrational
+      - place-value-and-number-bases
+  - title: Operations, Primes and Divisibility
+    lessons:
+      - order-of-operations
+      - divisibility-rules
+      - prime-numbers
+      - prime-factorisation
+  - title: HCF, LCM, Fractions and Percentages
+    lessons:
+      - hcf-and-lcm
+      - working-with-fractions
+      - fractions-decimals-percentages
+      - percentages-made-easy

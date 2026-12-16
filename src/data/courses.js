@@ -1,24 +1,37 @@
-// Courses group lessons inside a subject into an ordered path.
-// Each course gets a page at /subjects/<subject>/<slug>.
-// A lesson joins a course with `course: <slug>` in its frontmatter; `order` sets its position.
-export const courses = [
-  {
-    slug: "number-systems-arithmetic",
-    subject: "mathematics",
-    title: "Number Systems & Arithmetic",
-    summary:
-      "The foundations every other topic builds on: the types of numbers, place value, order of operations, divisibility, primes, HCF and LCM, and fractions, decimals and percentages.",
-    level: "Beginner",
-    outcomes: [
-      "Tell natural, whole, integer, rational, irrational and real numbers apart",
-      "Read and convert numbers in base 10, base 2 and base 16",
-      "Evaluate any expression in the right order",
-      "Test divisibility by 2 to 11 in your head",
-      "Break numbers into primes and find HCF and LCM",
-      "Move freely between fractions, decimals and percentages",
-    ],
-  },
-];
+// Courses are edited in the admin (/keystatic) and stored in src/content/courses/<slug>.yaml.
+// Each course has modules; each module lists its lessons in order.
+import YAML from "yaml";
+
+const files = import.meta.glob("../content/courses/*.yaml", { eager: true, query: "?raw", import: "default" });
+
+export const courses = Object.entries(files)
+  .map(([path, raw]) => {
+    const data = YAML.parse(raw) ?? {};
+    return {
+      slug: path.split("/").pop().replace(/\.yaml$/, ""),
+      title: data.title ?? "Untitled course",
+      subtitle: data.subtitle ?? "",
+      subject: data.subject,
+      level: data.level,
+      status: data.status ?? "published",
+      order: data.order ?? 99,
+      summary: data.summary ?? data.subtitle ?? "",
+      outcomes: data.outcomes ?? [],
+      modules: (data.modules ?? []).map((m) => ({ title: m.title ?? "", lessons: (m.lessons ?? []).filter(Boolean) })),
+    };
+  })
+  .filter((c) => c.status !== "draft")
+  .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 
 export const getCourse = (slug) => courses.find((c) => c.slug === slug);
 export const coursesFor = (subjectSlug) => courses.filter((c) => c.subject === subjectSlug);
+
+// Which course (and module) a lesson belongs to.
+export function courseOfLesson(lessonSlug) {
+  for (const course of courses) {
+    for (const [i, mod] of course.modules.entries()) {
+      if (mod.lessons.includes(lessonSlug)) return { course, moduleIndex: i };
+    }
+  }
+  return null;
+}

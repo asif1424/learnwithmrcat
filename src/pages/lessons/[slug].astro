@@ -4,7 +4,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
 import LessonCard from "../../components/LessonCard.astro";
 import ReaderControls from "../../components/ReaderControls.astro";
-import { lessons, lessonsFor, lessonsForCourse } from "../../data/lessons.js";
+import { lessons, lessonsFor, lessonsForCourse, getLesson } from "../../data/lessons.js";
+import Practice from "../../components/Practice.astro";
+import { videoEmbedUrl } from "../../lib/video.js";
 import { getCourse } from "../../data/courses.js";
 import { getSubject } from "../../data/subjects.js";
 import { quizzes } from "../../data/quizzes.js";
@@ -14,7 +16,7 @@ export function getStaticPaths() {
   return lessons.map((lesson) => ({ params: { slug: lesson.slug }, props: { lesson } }));
 }
 const { lesson } = Astro.props;
-const { Content } = lesson;
+const embed = lesson.video ? videoEmbedUrl(lesson.video) : null;
 const subject = getSubject(lesson.subject);
 const course = lesson.course ? getCourse(lesson.course) : undefined;
 const courseLessons = course ? lessonsForCourse(course.slug) : [];
@@ -45,14 +47,38 @@ const hasQuiz = (quizzes[lesson.subject] ?? []).length > 0;
       <ReaderControls />
     </div>
   </header>
+  {course && (
+    <details class="reader-card course-contents mt-6 rounded-2xl px-5 py-3">
+      <summary class="cursor-pointer font-semibold flex justify-between gap-3">
+        <span>Course contents</span><span class="text-muted text-sm font-normal">Module {(lesson.moduleIndex ?? 0) + 1} of {course.modules.length}</span>
+      </summary>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2 pb-2">
+        {course.modules.map((m, i) => (
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-muted">Module {i + 1} · {m.title}</p>
+            <ol class="mt-2 space-y-1 text-sm">
+              {m.lessons.map((s) => getLesson(s)).filter(Boolean).map((l) => (
+                <li><a href={`/lessons/${l.slug}`} class:list={["block rounded-lg px-2 py-1", l.slug === lesson.slug ? "reader-primary font-semibold" : "hover:underline"]}>{l.title}</a></li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </details>
+  )}
 
   <div class={lesson.video ? "mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:items-start" : ""}>
     {lesson.video && (
       <aside class="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24" aria-label="Lesson video">
         <div class="reader-card mx-auto max-w-[300px] rounded-3xl p-3">
-          <video class="block w-full aspect-[9/16] rounded-2xl bg-ink" controls playsinline preload="metadata" poster={lesson.videoPoster}>
-            <source src={lesson.video} type="video/mp4" />
-          </video>
+          {embed ? (
+            <iframe src={embed} title={`Video: ${lesson.title}`} loading="lazy" class="block w-full aspect-[9/16] rounded-2xl bg-ink"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          ) : (
+            <video class="block w-full aspect-[9/16] rounded-2xl bg-ink" controls playsinline preload="metadata" poster={lesson.videoPoster}>
+              <source src={lesson.video} type="video/mp4" />
+            </video>
+          )}
           <div class="px-2 pt-4 pb-2">
             <p class="font-display font-bold inline-flex items-center gap-2"><Icon name="play" class="w-4 h-4 text-amber-deep" /> Watch in 40 seconds</p>
             <p class="mt-1 text-sm text-muted leading-6">The whole lesson, animated by Mr Cat.</p>
@@ -70,9 +96,8 @@ const hasQuiz = (quizzes[lesson.subject] ?? []).length > 0;
   <article class={lesson.video ? "lg:col-start-1 lg:row-start-1 min-w-0" : ""}>
 
     <div class={`reader-card rounded-3xl ${lesson.video ? "" : "mt-6"} px-5 py-8 sm:px-8 md:px-12 md:py-12`}>
-      <div class="lesson">
-        <Content />
-      </div>
+      <div class="lesson" set:html={lesson.html} />
+      {lesson.practice.length > 0 && <Practice questions={lesson.practice} />}
     </div>
 
     <div class="mt-8 flex flex-wrap gap-3">

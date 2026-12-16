@@ -279,3 +279,64 @@ html[data-reader] main .card {
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* ------------------------------------------------------------------
+   Lesson boxes (:::definition, :::example, :::tip …), figures, practice.
+   Built on the --r-* reader tokens so they follow Light / Sepia / Dark.
+   ------------------------------------------------------------------ */
+.lesson .box {
+  margin: 1.5em 0;
+  padding: 1em 1.2em;
+  border-radius: 1rem;
+  border: 1px solid var(--r-rule, rgb(18 18 22 / 0.12));
+  background: var(--r-box, #f6f0e5);
+}
+.lesson .box > :first-child { margin-top: 0; }
+.lesson .box > :last-child { margin-bottom: 0; }
+.lesson .box .box-title { margin: 0 0 0.5em; }
+.lesson .box .box-kind {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--r-accent, #c77d00);
+}
+.lesson .box .box-label { display: block; margin-top: 0.2em; font-weight: 650; font-style: normal; color: var(--r-strong, #121216); }
+.lesson .box-definition { background: rgb(56 132 210 / 0.08); border-color: rgb(56 132 210 / 0.3); }
+.lesson .box-definition .box-kind { color: #2f6fb0; }
+html[data-reader="dark"] .lesson .box-definition .box-kind { color: #8bbcf0; }
+.lesson .box-example { background: var(--r-card, #fff); }
+.lesson .box-mistake { background: rgb(220 70 60 / 0.07); border-color: rgb(220 70 60 / 0.3); }
+.lesson .box-mistake .box-kind { color: #b83a30; }
+html[data-reader="dark"] .lesson .box-mistake .box-kind { color: #f0938a; }
+.lesson .box-try { background: rgb(30 150 100 / 0.07); border-color: rgb(30 150 100 / 0.3); }
+.lesson .box-try .box-kind { color: #17734f; }
+html[data-reader="dark"] .lesson .box-try .box-kind { color: #7fd6ad; }
+.lesson .box-formula { text-align: center; }
+.lesson .box-takeaways { border-color: var(--r-box-edge, #f2a516); border-width: 2px; }
+.lesson details { margin-top: 1em; padding: 0.6em 1em; border-radius: 0.75rem; background: var(--r-card, #fff); border: 1px solid var(--r-border); }
+.lesson details summary { cursor: pointer; font-weight: 650; color: var(--r-accent, #c77d00); }
+
+.lesson .lesson-figure { margin: 1.8em 0; }
+.lesson .lesson-figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 1rem; }
+.lesson .lesson-figure figcaption { margin-top: 0.6em; text-align: center; font-size: 0.88em; color: var(--r-muted, #6b6670); }
+
+.practice { border-top: 1px solid var(--r-rule, rgb(18 18 22 / 0.12)); padding-top: 2rem; }
+.practice-opt {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--r-rule, rgb(18 18 22 / 0.15));
+  background: var(--r-control, #fff);
+  color: var(--r-text, #121216);
+  transition: border-color 0.2s;
+}
+.practice-opt:hover:not(:disabled) { border-color: var(--r-muted, #6b6670); }
+.practice-opt.is-correct { border-color: #1e9664; background: rgb(30 150 100 / 0.12); }
+.practice-opt.is-wrong { border-color: #dc463c; background: rgb(220 70 60 / 0.1); }
+.practice-feedback { font-weight: 650; }
+
+.course-contents summary { list-style: none; }
+.course-contents summary::-webkit-details-marker { display: none; }

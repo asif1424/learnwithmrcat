@@ -38,3 +38,12 @@ npm run preview   # serves the build locally
 
 Import this repo on [Vercel](https://vercel.com). Every push to `main` redeploys automatically.
 When you connect a custom domain, update `site` in `astro.config.mjs` and the sitemap line in `public/robots.txt`.
+
+## Adding courses and lessons (no code)
+
+Open the admin: `/keystatic` on your preview link (or on the live site once it is set up).
+
+- **Lessons → Create:** title, subject, summary, video (paste a link or upload a small MP4), images, lesson content, practice questions. Set **Status → Published** to show it on the website.
+- **Courses → Create / edit:** title, subject, level, description, "What you'll learn", and **Modules**. Inside each module, add lessons and drag them into order.
+- Lesson content tips: `## Heading`, `**bold**`, `- list`, maths `$$x^2$$`, boxes `:::tip` … `:::` (also `definition`, `example`, `formula`, `mistake`, `try`, `takeaways`), images `{{figure:1}}`.
+- In the codespace the admin saves files; then save to GitHub (`Commit and push`).
