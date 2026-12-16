@@ -19,35 +19,22 @@ const statusField = fields.select({
   defaultValue: "draft",
 });
 
-const LESSON_TEMPLATE = `Write a short, friendly introduction here.
+const LESSON_TEMPLATE = `One or two sentences that introduce the idea.
 
-## Main idea
+## First section
 
-Explain the idea. Maths goes between double dollars: $$a^2 + b^2 = c^2$$
+- **Key term:** what it means.
+- **Another term:** what it means, with an example.
 
-:::definition[Key term]
-Write the definition here.
-:::
+## Second section
 
-:::example[Worked example]
-1. First step
-2. Second step
-3. Answer
-:::
+Explain the method step by step:
 
-:::tip
-Mr Cat's tip goes here.
-:::
+- Step one
+- Step two
+- So the answer is **…**
 
-:::mistake
-A common mistake students make.
-:::
-
-:::takeaways
-- Key point 1
-- Key point 2
-- Key point 3
-:::
+> **Mr Cat's tip:** One short, memorable tip.
 `;
 
 export default config({
@@ -144,7 +131,7 @@ export default config({
           multiline: true,
           defaultValue: LESSON_TEMPLATE,
           description:
-            "Markdown. ## Heading · **bold** · - list · maths $$x^2$$ · boxes: :::definition[Title] … ::: (also example, formula, tip, mistake, try, takeaways) · image: {{figure:1}}",
+            "Markdown. ## Heading · **bold** · *italic* · - list · > **Mr Cat's tip:** … · maths $$x^2$$ (or a $$ line before and after for a big formula) · image: {{figure:1}}",
         }),
 
         practice: fields.array(
